@@ -1,0 +1,203 @@
+//--------------- Lab 1:
+
+/*
+let reader = "Mira"
+#reader = "Vijay"
+
+var pagesRead = 12
+
+pagesRead += 8
+
+let dailyGoal = 15
+
+let goalMet = pagesRead >= dailyGoal
+
+print("Reader: \(reader)")
+print("Pages today: \(pagesRead)")
+print("Goal met: \(goalMet)")
+
+*/
+
+
+
+
+
+//--------------- Lab 2:
+/*
+var rawRating: String? = "five"
+
+if let text = rawRating, let rating = Int(text)
+{
+    print("Rating: \(rating)stars")
+}
+else
+{
+    print("Rating is missing or invalid")
+}
+
+let fallback = rawRating ?? "No rating"
+print(fallback)
+*/
+
+
+
+
+
+
+
+//--------------- Lab 3:
+/*
+struct Progress
+{
+    var pages = 0
+    var bookname = "New"
+}
+
+var first = Progress()
+var second = first
+second.pages = 10
+second.bookname = "Pyhton"
+
+print(first.pages, second.pages)
+print(second.pages, second.bookname)
+
+class Session { var pages = 0}
+let a = Session()
+let b = a
+b.pages = 10
+print(a.pages, b.pages)
+*/
+
+//                                or
+
+/*
+struct Point {var x : Int; var y : Int}
+class Player {var name = "Rin"}
+
+var p1 = Point(x : 1, y : 2)
+var p2 = p1
+p2.x = 9
+
+let a = Player()
+let b = a
+b.name = "Kai"
+*/
+
+//                                or
+
+/*
+struct Student{
+    var name : String
+//    var marks : Int = 50
+    var marks : Int
+    
+    init(name: String, marks: Int) {
+        self.name = name
+        self.marks = marks
+    }
+    
+    init(name : String){
+        self.name = "ram"
+        self.marks = 23
+    }
+    
+    func result() -> String{
+    marks >= 40 ? "Pass" : "Fail"
+    }
+}
+var st = Student(name: "Sangam", marks: 89)
+print(st.result())
+//var st1 = Student(name: "San")
+//print(st1.result())
+*/
+
+//                                 or
+
+
+/*
+class BankAccount{
+    let holder : String
+    var balance : Double
+    
+    init(holder : String, balance : Double){
+        self.holder = holder
+        self.balance = balance
+    }
+//    func deposit(amount: Double){
+//        guard amount > 0 else {return}
+//        balance += amount
+//    }
+    func deposit(amount: Double){
+        if(amount > 0){
+            balance += amount
+        }else {
+            return
+        }
+}
+func displayBalance() {
+    print("Current Balance: \(balance)")
+}
+}
+
+let account1 = BankAccount(holder: "Sangmeshwar", balance: 5000)
+
+account1.deposit(amount: 1000)
+account1.displayBalance()
+*/
+
+
+
+
+
+
+//--------------- Lab 4:
+
+/*
+enum Download {
+    case waiting
+    case finished(fileName : String)
+    case failed(message : String)
+}
+let result = Download.finished(fileName: "notes.pdf")
+switch result {
+case .waiting: print("Queued")
+case .finished(let file): print(file)
+case .failed(let message): print(message)
+}
+*/
+
+//                     or
+
+// Protocols
+
+//protocol Summarizable{
+//    var summary: String{get}
+//    var value: Int{get}
+//}
+//struct Book : Summarizable{
+//    let title: String
+//    var summary: String{ "Book: \(title)"}
+//    var value = 12
+//    }
+//var book = Book(title: "Learn")
+//print(book.title)
+
+
+import Foundation
+
+let names = ["Kishor", "Vinay", "Sara", "Jeeva"]
+
+let sorted = names.sorted{
+    left, right in left.count < right.count
+}
+
+let charSorted = names.sorted{
+    $0.localizedStandardCompare($1) == .orderedAscending
+}
+print(sorted)
+print(charSorted)
+
+
+
+
+//--------------- Lab 5:
