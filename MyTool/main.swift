@@ -168,21 +168,28 @@ case .failed(let message): print(message)
 
 //                     or
 
+
+//---------------------------------------------------------------------------------------------------------------
 // Protocols
+/*
+protocol Summarizable{
+    var summary: String{get}
+    var value: Int{get}
+}
+struct Book : Summarizable{
+    let title: String
+    var summary: String{ "Book: \(title)"}
+    var value = 12
+    }
+var book = Book(title: "Learn")
+print(book.title)
+*/
 
-//protocol Summarizable{
-//    var summary: String{get}
-//    var value: Int{get}
-//}
-//struct Book : Summarizable{
-//    let title: String
-//    var summary: String{ "Book: \(title)"}
-//    var value = 12
-//    }
-//var book = Book(title: "Learn")
-//print(book.title)
 
 
+//---------------------------------------------------------------------------------------------------------------
+// Closures
+/*
 import Foundation
 
 let names = ["Kishor", "Vinay", "Sara", "Jeeva"]
@@ -196,8 +203,54 @@ let charSorted = names.sorted{
 }
 print(sorted)
 print(charSorted)
+*/
 
 
 
+//---------------------------------------------------------------------------------------------------------------
+// Error handling with do, try, catch
+/*
+enum InputError: Error {case negative}
+func squareRootInput(value: Int) throws -> Int{
+    guard value >= 0 else {throw InputError.negative}
+    return value
+}
+do
+{
+let result = try squareRootInput(value: -3)
+print(result)
+}
+catch InputError.negative
+{
+print("Enter zero or a positive number")
+}
+catch
+{
+print("Unexpected error: \(error)")
+}
 
-//--------------- Lab 5:
+//let positive = try! squareRootInput(value:  4)
+//print(positive)
+*/
+
+
+
+//---------------------------------------------------------------------------------------------------------------
+// Extensions
+/*
+extension String {
+    var wordCount: Int {
+        split { $0.isWhitespace }.count
+    }
+}
+
+let note = "Swift reads clearly"
+print(note.wordCount)
+*/
+
+
+import Foundation
+
+print("Banking application started!")
+
+startBankingApplication()
