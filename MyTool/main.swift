@@ -1,3 +1,4 @@
+import Foundation
 //         Project Function calling in main file
 //import Foundation
 //
@@ -263,8 +264,10 @@ print(note.wordCount)
 
 //                          DAY 2
 
-
+//                       4. CLOSURES
 //---------------------------------------------------------------------------------------------
+
+
 //4.1. closure syntax
 /*
 let add: (Int, Int) -> Int = {a, b in
@@ -314,7 +317,7 @@ savedCompletion?()
 
 //---------------------------------------------------------------------------------------------
 //4.4. Capturing self and avoiding cycles
-
+/*
 class ScreenController {
     var onFinish: (() -> Void)?
 
@@ -329,26 +332,82 @@ class ScreenController {
         print("Finished")
     }
 }
+//let controller = ScreenController()
+//
+//controller.configure()
+//controller.onFinish?()  // Finished
+*/
+
+
+//                       5. EXTENSIONS
+//---------------------------------------------------------------------------------------------
+// 1.
+/*
+extension String{
+    var trimmed: String {
+        trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    var isBlank: Bool {
+        trimmed.isEmpty
+    }
+}
+
+let message = "     Swift is fun     "
+print(message.trimmed)
+print("     ".isBlank)
+*/
+
+//---------------------------------------------------------------------------------------------
+// 2. Extending Int and Array
+/*
+extension Int{
+    var isEven: Bool { self % 2 == 0}
+    
+    func squared() -> Int {
+        self * self
+    }
+}
+
+print(8.isEven)
+print(5.squared())
+
+extension Array where Element == Int {
+    var total: Int {
+        reduce(0, +)
+    }
+}
+
+print([2, 4, 6].total)
+*/
 
 
 
+//                       6. ERROR HANDLING: DO, TRY AND CATCH
+//---------------------------------------------------------------------------------------------
 
 
+enum BankError: Error {
+    case invalidAmount
+    case insufficientFunds
+}
 
+struct Wallet {
+    var balance: Double
+    
+    mutating func withdraw( amount: Double) throws {
+        guard amount > 0 else {
+            throw BankError.invalidAmount
+        }
+        guard amount <= balance else {
+            throw BankError.insufficientFunds
+        }
+        balance -= amount
+    }
+}
 
+var wallet = Wallet(balance: 1000)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+do{
+    try wallet.withdraw(amount: 300)
+    print("Remaining: \(wallet.balance)")
+} catch BankError
