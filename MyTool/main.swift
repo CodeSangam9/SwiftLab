@@ -1,3 +1,11 @@
+//         Project Function calling in main file
+//import Foundation
+//
+//print("Banking application started!")
+//
+//startBankingApplication()
+
+
 //--------------- Lab 1:
 
 /*
@@ -235,7 +243,7 @@ print("Unexpected error: \(error)")
 
 
 
-//---------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------
 // Extensions
 /*
 extension String {
@@ -249,8 +257,101 @@ print(note.wordCount)
 */
 
 
-import Foundation
 
-print("Banking application started!")
 
-startBankingApplication()
+
+
+//                          DAY 2
+
+
+//---------------------------------------------------------------------------------------------
+//4.1. closure syntax
+/*
+let add: (Int, Int) -> Int = {a, b in
+                    return a + b}
+print(add(4,6))
+*/
+
+//---------------------------------------------------------------------------------------------
+//4.2. Closures with collection methods
+/*
+let numbers = [1, 2, 3, 4, 5, 6]
+
+
+let doubled = numbers.map{ number in number * 2}
+let evens = numbers.filter{ $0.isMultiple(of: 2)}
+let total = numbers.reduce(0){partial, value in partial + value}
+
+print(doubled)
+print(evens)
+print(total)
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//4.3. Trailing and escaping closures
+/*
+func calculate(a: Int, b: Int,
+               using operation: (Int, Int) -> Int) -> Int {
+    operation(a, b)
+}
+
+let product = calculate(a: 6, b: 7) {$0 * $1}
+print(product) // 2
+
+var savedCompletion : (() -> Void)?
+
+func register(completion: @escaping () -> Void) {
+    savedCompletion = completion
+}
+
+register {
+    print("This runs later")
+}
+savedCompletion?()
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//4.4. Capturing self and avoiding cycles
+
+class ScreenController {
+    var onFinish: (() -> Void)?
+
+    func configure() {
+        onFinish = { [weak self] in
+            self?.finish()
+        }
+
+    }
+
+    func finish() {
+        print("Finished")
+    }
+}
+
+let controller = ScreenController()
+
+controller.configure()
+controller.onFinish?()  // Finished
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
