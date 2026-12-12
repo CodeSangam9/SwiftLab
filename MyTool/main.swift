@@ -330,10 +330,7 @@ class ScreenController {
     }
 }
 
-let controller = ScreenController()
 
-controller.configure()
-controller.onFinish?()  // Finished
 
 
 
