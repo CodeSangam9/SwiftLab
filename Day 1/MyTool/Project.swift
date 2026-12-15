@@ -78,16 +78,25 @@ extension Double{
 class AccountManager {
     private var accounts: [Int: BankAccount] = [:]
     func createAccount(name: String, accountNumber: Int,
-                       address: Address, initialDeposit: Double) throws {
+                       address: Address, initialDeposit: Double,
+                       type: AccountType = .CURRENT) throws {
         guard accounts[accountNumber] == nil else {
             throw BankingError.invalidAmount
         }
-        
-        let account = BankAccount(accountNumber: accountNumber,
-                                  accountHolder: name,
-                                  address: address,
-                                  balance: initialDeposit
-        )
+
+        let account: BankAccount
+        switch type {
+        case .SAVINGS:
+            account = SavingsAccount(accountNumber: accountNumber,
+                                     accountHolder: name,
+                                     address: address,
+                                     balance: initialDeposit)
+        case .CURRENT:
+            account = CurrentAccount(accountNumber: accountNumber,
+                                     accountHolder: name,
+                                     address: address,
+                                     balance: initialDeposit)
+        }
         accounts[accountNumber] = account
         print("Account Created Successfully!")
     }
@@ -246,17 +255,26 @@ func startBankingApplication() {
                 continue
             }
             
+            print("Choose account type (1. Savings, 2. Current):")
+            guard let typeChoice = Int(readLine() ?? ""),
+                  let accountType = typeChoice == 1 ? AccountType.SAVINGS :
+                    (typeChoice == 2 ? AccountType.CURRENT : nil) else {
+                print("Invalid account type!")
+                continue
+            }
+
             print("Enter initial deposit:")
             guard let amount = Double(readLine() ?? "") else {
                 print("Invalid amount!")
                 continue
             }
-            
+
             performTransaction(operation: {
                 try bank.createAccount(name: name,
                                        accountNumber: number,
                                        address: address,
-                                       initialDeposit: amount)
+                                       initialDeposit: amount,
+                                       type: accountType)
             }, completion: { success in
                 if success { print("Welcome, \(name)!") }
             })
@@ -338,7 +356,7 @@ func startBankingApplication() {
         case 7:
             isRunning = false
             print("Thank you for using our banking application!")
-            
+
         default:
             print("Invalid choice!")
         }
