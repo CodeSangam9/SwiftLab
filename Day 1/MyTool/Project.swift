@@ -8,6 +8,7 @@ enum BankingError: Error {
     case insufficientBalance
     case accountAlreadyExists
     case sameAccountTransfer
+    case minimumBalanceViolation
 }
 
 
@@ -35,6 +36,7 @@ class BankAccount: AccountOperations {
     let accountHolder: String
     let address: Address
     private(set) var balance: Double
+    var accountType: AccountType { .CURRENT }
     
     init(accountNumber: Int, accountHolder: String, address: Address, balance: Double){
         self.accountNumber = accountNumber
@@ -50,6 +52,9 @@ class BankAccount: AccountOperations {
     }
     func withdraw(amount: Double) throws {
         guard amount > 0 else {
+            throw BankingError.invalidAmount
+        }
+        guard amount <= balance else {
             throw BankingError.insufficientBalance
         }
         balance -= amount
@@ -58,6 +63,7 @@ class BankAccount: AccountOperations {
         print("---------------------------------")
         print("Account Number : \(accountNumber)")
         print("Account Holder : \(accountHolder)")
+        print("Account Type   : \(accountType.rawValue)")
         print("Address        : \(address.street), \(address.city), \(address.state) \(address.postalCode), \(address.country)")
         print("Balance        : \(balance.currency)")
         print("----------------------------------")
@@ -79,7 +85,8 @@ class AccountManager {
     private var accounts: [Int: BankAccount] = [:]
     func createAccount(name: String, accountNumber: Int,
                        address: Address, initialDeposit: Double,
-                       type: AccountType = .CURRENT) throws {
+                       type: AccountType = .CURRENT,
+                       minimumBalance: Double = 1000) throws {
         guard accounts[accountNumber] == nil else {
             throw BankingError.invalidAmount
         }
@@ -87,10 +94,14 @@ class AccountManager {
         let account: BankAccount
         switch type {
         case .SAVINGS:
+            guard initialDeposit >= minimumBalance else {
+                throw BankingError.minimumBalanceViolation
+            }
             account = SavingsAccount(accountNumber: accountNumber,
                                      accountHolder: name,
                                      address: address,
-                                     balance: initialDeposit)
+                                     balance: initialDeposit,
+                                     minimumBalance: minimumBalance)
         case .CURRENT:
             account = CurrentAccount(accountNumber: accountNumber,
                                      accountHolder: name,
@@ -187,6 +198,8 @@ func printError(error: Error){
            print("Error: Account already exists!")
     case BankingError.sameAccountTransfer:
            print("Error: Cannot transfer to the same account!")
+    case BankingError.minimumBalanceViolation:
+           print("Error: The savings account minimum balance would be violated.")
     default:
            print("Unexpected error!")
     }
