@@ -19,15 +19,27 @@ protocol AccountOperations {
 }
 
 
-//3. Account Class
+//3. Structured account address
+struct Address {
+    let street: String
+    let city: String
+    let state: String
+    let postalCode: String
+    let country: String
+}
+
+
+//4. Account Class
 class BankAccount: AccountOperations {
     let accountNumber: Int
     let accountHolder: String
+    let address: Address
     private(set) var balance: Double
     
-    init(accountNumber: Int, accountHolder: String, balance: Double){
+    init(accountNumber: Int, accountHolder: String, address: Address, balance: Double){
         self.accountNumber = accountNumber
         self.accountHolder = accountHolder
+        self.address = address
         self.balance = balance
     }
     func deposit(amount: Double) throws {
@@ -46,6 +58,7 @@ class BankAccount: AccountOperations {
         print("---------------------------------")
         print("Account Number : \(accountNumber)")
         print("Account Holder : \(accountHolder)")
+        print("Address        : \(address.street), \(address.city), \(address.state) \(address.postalCode), \(address.country)")
         print("Balance        : \(balance.currency)")
         print("----------------------------------")
     }
@@ -65,13 +78,14 @@ extension Double{
 class AccountManager {
     private var accounts: [Int: BankAccount] = [:]
     func createAccount(name: String, accountNumber: Int,
-                       initialDeposit: Double) throws {
+                       address: Address, initialDeposit: Double) throws {
         guard accounts[accountNumber] == nil else {
             throw BankingError.invalidAmount
         }
         
         let account = BankAccount(accountNumber: accountNumber,
                                   accountHolder: name,
+                                  address: address,
                                   balance: initialDeposit
         )
         accounts[accountNumber] = account
@@ -203,6 +217,29 @@ func startBankingApplication() {
             print("Enter account holder name:")
             let name = readLine() ?? ""
             
+            print("Street address:")
+            let street = readLine() ?? ""
+
+            print("City:")
+            let city = readLine() ?? ""
+
+            print("State or province:")
+            let state = readLine() ?? ""
+
+            print("Postal code:")
+            let postalCode = readLine() ?? ""
+
+            print("Country:")
+            let country = readLine() ?? ""
+
+            let address = Address(
+                street: street,
+                city: city,
+                state: state,
+                postalCode: postalCode,
+                country: country
+            )
+
             print("Enter account number:")
             guard let number = Int(readLine() ?? "") else {
                 print("Invalid account number!")
@@ -218,6 +255,7 @@ func startBankingApplication() {
             performTransaction(operation: {
                 try bank.createAccount(name: name,
                                        accountNumber: number,
+                                       address: address,
                                        initialDeposit: amount)
             }, completion: { success in
                 if success { print("Welcome, \(name)!") }

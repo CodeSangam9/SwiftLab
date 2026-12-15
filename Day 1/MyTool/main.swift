@@ -1,10 +1,11 @@
 import Foundation
 //         Project Function calling in main file
-//import Foundation
-//
-//print("Banking application started!")
-//
-//startBankingApplication()
+
+
+print("Banking application started!")
+
+startBankingApplication()
+
 
 
 //--------------- Lab 1:
@@ -264,6 +265,162 @@ print(note.wordCount)
 
 //                          DAY 2
 
+//                       1. Variables, constants and optionals
+//---------------------------------------------------------------------------------------------
+//1.1 Variables and constants
+/*
+var score = 85          // Variable: can be changed
+score = 92
+
+let studentName = "Maya" // Constant: cannot be reassigned
+let pi = 3.14159
+
+print(studentName, score, pi)
+*/
+
+
+// Safe unwrapping with if let
+/*
+let nickname: String? = "Maya"
+
+if let name = nickname {
+    print("Hello, \(name)")
+} else {
+    print("No nickname was provided")
+}
+*/
+
+
+//                  2. STRUCTS AND CLASSES
+//---------------------------------------------------------------------------------------------
+
+//2.1 Struct
+/*
+struct Student {
+    var name: String
+    var marks: Int
+    
+    func result() -> String {
+        marks >= 40 ? "Pass" : "Fail"
+    }
+}
+
+var first = Student(name: "Atharva", marks: 78)
+var second = first
+second.name = "Divya"
+second.marks = 90
+
+print(first.name)
+print(first.marks)
+
+print(second.name)
+print(second.marks)
+
+print(first.result())
+*/
+
+
+
+
+//                  3. Enums and protocols
+//---------------------------------------------------------------------------------------------
+
+// 3.1 Enumerations
+/*
+enum TrafficLight {
+    case red, yellow, green
+}
+
+func action(for light: TrafficLight) -> String {
+    switch light {
+    case .red: return "Stop"
+    case .yellow: return "Prepare to stop"
+    case .green: return "Go"
+    }
+}
+
+print(action(for: .green))
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//3.1 Raw values and associated values
+
+/*
+enum Priority: Int {
+    case low = 1
+    case medium = 2
+    case high = 3
+}
+
+print(Priority.high.rawValue)
+
+enum Payment {
+    case cash(amount: Double)
+    case card(lastFour: String, amount: Double)
+    case upi(id: String, amount: Double)
+}
+
+let payment = Payment.card(lastFour: "4821", amount: 799)
+
+switch payment {
+
+case .cash(let amount):
+    print("Cash: \(amount)")
+case .card(let lastFour, let amount):
+    print("Card ending \(lastFour): \(amount)")
+case .upi(let id, let amount):
+    print("UPI \(id): \(amount)")
+}
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//3.2 Protocols
+/*
+protocol Payable {
+    var amount: Double {get}
+    func pay() -> Bool
+}
+
+struct UpiPayment: Payable {
+    let amount: Double
+    let upiID: String
+    
+    func pay() -> Bool {
+        print("Paying \(amount) using \(upiID)")
+        return true
+    }
+}
+
+let paymentMethod = UpiPayment(amount: 500, upiID: "maya@bank")
+_ = paymentMethod.pay()
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//3.2 Protocol extension
+/*
+protocol Greetable {
+    var name: String {get}
+    func greet()
+}
+
+extension Greetable {
+    func greet() {
+        print("Hello, \(name)!")
+    }
+}
+
+struct Member: Greetable {
+    let name: String
+}
+
+Member(name: "Sam").greet()
+*/
+
+
+
 //                       4. CLOSURES
 //---------------------------------------------------------------------------------------------
 
@@ -385,7 +542,8 @@ print([2, 4, 6].total)
 //                       6. ERROR HANDLING: DO, TRY AND CATCH
 //---------------------------------------------------------------------------------------------
 
-
+//6.1 Define and throw a custom error
+/*
 enum BankError: Error {
     case invalidAmount
     case insufficientFunds
@@ -408,6 +566,32 @@ struct Wallet {
 var wallet = Wallet(balance: 1000)
 
 do{
-    try wallet.withdraw(amount: 300)
+    try wallet.withdraw(amount: 1111)
     print("Remaining: \(wallet.balance)")
-} catch BankError
+}
+catch BankError.invalidAmount {
+    print("Enter and amount greater than zero")
+}
+catch BankError.insufficientFunds {
+    print("Not enough balance")
+}
+catch {
+    print("Unexpected error: \(error)")
+}
+*/
+
+
+//---------------------------------------------------------------------------------------------
+//6.2 try, try? and try!
+/*
+func parseAge(text: String) throws -> Int {
+    guard let age = Int(text), age >= 0 else {
+        throw NSError(domain: "age", code: 1)
+    }
+    return age
+}
+
+let maybeAge = try? parseAge(text: "twenty")
+print(maybeAge as Any)
+*/
+
