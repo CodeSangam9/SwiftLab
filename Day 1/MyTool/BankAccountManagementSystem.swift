@@ -1,200 +1,6 @@
 import Foundation
 
-//1. Custom banking errors
-
-enum BankingError: Error {
-    case accountNotFound
-    case invalidAmount
-    case insufficientBalance
-    case accountAlreadyExists
-    case sameAccountTransfer
-    case minimumBalanceViolation
-}
-
-
-//2. Protocol describing account behaviour
-protocol AccountOperations {
-    func deposit(amount: Double) throws
-    func withdraw(amount: Double) throws
-    func displayDetails()
-}
-
-
-//3. Structured account address
-struct Address {
-    let street: String
-    let city: String
-    let state: String
-    let postalCode: String
-    let country: String
-}
-
-
-//4. Account Class
-class BankAccount: AccountOperations {
-    let accountNumber: Int
-    let accountHolder: String
-    let address: Address
-    private(set) var balance: Double
-    var accountType: AccountType { .CURRENT }
-    private(set) var transactions: [Transaction] = []
-    
-    init(accountNumber: Int, accountHolder: String, address: Address, balance: Double){
-        self.accountNumber = accountNumber
-        self.accountHolder = accountHolder
-        self.address = address
-        self.balance = balance
-        if balance > 0 {
-            transactions.append(Transaction(type: .deposit, amount: balance))
-        }
-    }
-    func deposit(amount: Double) throws {
-        guard amount > 0 else {
-            throw BankingError.invalidAmount
-        }
-        balance += amount
-        transactions.append(Transaction(type: .deposit, amount: amount))
-    }
-    func withdraw(amount: Double) throws {
-        guard amount > 0 else {
-            throw BankingError.invalidAmount
-        }
-        guard amount <= balance else {
-            throw BankingError.insufficientBalance
-        }
-        balance -= amount
-        transactions.append(Transaction(type: .withdrawal, amount: amount))
-    }
-    func displayDetails() {
-        print("---------------------------------")
-        print("Account Number : \(accountNumber)")
-        print("Account Holder : \(accountHolder)")
-        print("Account Type   : \(accountType.rawValue)")
-        print("Address        : \(address.street), \(address.city), \(address.state) \(address.postalCode), \(address.country)")
-        print("Balance        : \(balance.currency)")
-        print("----------------------------------")
-    }
-
-    func displayTransactionHistory() {
-        guard !transactions.isEmpty else {
-            print("No transactions recorded for this account.")
-            return
-        }
-
-        print("Transaction History:")
-        for transaction in transactions {
-            let date = transaction.date.formatted(date: .numeric, time: .shortened)
-            print("\(date) | \(transaction.type.rawValue) | \(transaction.amount.currency)")
-        }
-    }
-    deinit{
-        print("Account \(accountNumber) released from memory")
-    }
-}
-
-//4. Extension for currency formatting
-extension Double{
-    var currency: String{
-        String(format: " %.2f", self)
-    }
-}
-
-//5. Account Manager
-class AccountManager {
-    private var accounts: [Int: BankAccount] = [:]
-    func createAccount(name: String, accountNumber: Int,
-                       address: Address, initialDeposit: Double,
-                       type: AccountType = .CURRENT,
-                       minimumBalance: Double = 1000) throws {
-        guard accounts[accountNumber] == nil else {
-            throw BankingError.invalidAmount
-        }
-
-        let account: BankAccount
-        switch type {
-        case .SAVINGS:
-            guard initialDeposit >= minimumBalance else {
-                throw BankingError.minimumBalanceViolation
-            }
-            account = SavingsAccount(accountNumber: accountNumber,
-                                     accountHolder: name,
-                                     address: address,
-                                     balance: initialDeposit,
-                                     minimumBalance: minimumBalance)
-        case .CURRENT:
-            account = CurrentAccount(accountNumber: accountNumber,
-                                     accountHolder: name,
-                                     address: address,
-                                     balance: initialDeposit)
-        }
-        accounts[accountNumber] = account
-        print("Account Created Successfully!")
-    }
-    func findAccount(accountNumber: Int) -> BankAccount? {
-        accounts[accountNumber]
-    }
-    func depositMoney(accountNumber: Int, amount: Double) throws {
-        guard let account = findAccount(accountNumber: accountNumber) else {
-            throw BankingError.accountNotFound
-        }
-        try account.deposit(amount: amount)
-        print("Deposit Successful! New Balance: \(account.balance.currency)")
-    }
-    func withdrawMoney(accountNumber: Int, amount: Double) throws {
-        guard let account = findAccount(accountNumber: accountNumber) else {
-            throw BankingError.accountNotFound
-        }
-        try account.withdraw(amount: amount)
-        print("Withdrawl Successful! Remaining balance: \(account.balance.currency)")
-    }
-    func transferMoney(from senderNumber: Int, to receiverNumber: Int,
-                       amount: Double) throws {
-        guard senderNumber != receiverNumber else {
-            throw BankingError.sameAccountTransfer
-        }
-        guard let sender = findAccount(accountNumber: senderNumber),
-              let receiver = findAccount(accountNumber: receiverNumber) else {
-            throw BankingError.accountNotFound
-        }
-        guard amount > 0 else {
-            throw BankingError.invalidAmount
-        }
-        
-        // validate before changing either account.
-        try sender.withdraw(amount: amount)
-        try receiver.deposit(amount: amount)
-        print("Transfer Successful!")
-    }
-    
-    func displayAccount(accountNumber: Int){
-        guard let account = findAccount(accountNumber: accountNumber) else {
-            print("Account not found!")
-            return
-        }
-        account.displayDetails()
-    }
-
-    func displayTransactionHistory(accountNumber: Int) {
-        guard let account = findAccount(accountNumber: accountNumber) else {
-            print("Account not found!")
-            return
-        }
-        account.displayTransactionHistory()
-    }
-    
-    func displayAllAccounts(){
-        guard !accounts.isEmpty else{
-            print("No accounts available.")
-            return
-        }
-        print("\nACCOUNT NUMBER    NAME    BALANCE")
-        for account in accounts.values.sorted(by: {
-            $0.accountNumber<$1.accountNumber
-        }){
-            print("\(account.accountNumber) \(account.accountHolder) \(account.balance.currency)")
-        }
-    }
-}
+// AccountManager is defined in AccountManager.swift.
 
 //6. Closure-based transaction wrapper
 
@@ -251,7 +57,9 @@ func startBankingApplication() {
            5. Transfer Money
            6. Display All Accounts
            7. View Transaction History
-           8. Exit
+           8. Search Accounts by Name
+           9. Delete Account
+           10. Exit
            Enter your choice:
         """)
         
@@ -403,6 +211,32 @@ func startBankingApplication() {
             }
 
         case 8:
+            print("Enter a name to search:")
+            let searchTerm = readLine() ?? ""
+            let matches = bank.searchAccounts(byName: searchTerm)
+
+            if matches.isEmpty {
+                print("No matching accounts found.")
+            } else {
+                matches.forEach { $0.displayDetails() }
+            }
+            
+        case 9:
+            print("Enter account number to delete:")
+            guard let number = Int(readLine() ?? "") else {
+                print("Invalid account number!")
+                continue
+            }
+
+            performTransaction(operation: {
+                try bank.deleteAccount(accountNumber: number)
+            }, completion: { success in
+                if success {
+                    print("Account deleted.")
+                }
+            })
+
+        case 10:
             isRunning = false
             print("Thank you for using our banking application!")
 
