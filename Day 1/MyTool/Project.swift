@@ -37,18 +37,23 @@ class BankAccount: AccountOperations {
     let address: Address
     private(set) var balance: Double
     var accountType: AccountType { .CURRENT }
+    private(set) var transactions: [Transaction] = []
     
     init(accountNumber: Int, accountHolder: String, address: Address, balance: Double){
         self.accountNumber = accountNumber
         self.accountHolder = accountHolder
         self.address = address
         self.balance = balance
+        if balance > 0 {
+            transactions.append(Transaction(type: .deposit, amount: balance))
+        }
     }
     func deposit(amount: Double) throws {
         guard amount > 0 else {
             throw BankingError.invalidAmount
         }
         balance += amount
+        transactions.append(Transaction(type: .deposit, amount: amount))
     }
     func withdraw(amount: Double) throws {
         guard amount > 0 else {
@@ -58,6 +63,7 @@ class BankAccount: AccountOperations {
             throw BankingError.insufficientBalance
         }
         balance -= amount
+        transactions.append(Transaction(type: .withdrawal, amount: amount))
     }
     func displayDetails() {
         print("---------------------------------")
@@ -67,6 +73,19 @@ class BankAccount: AccountOperations {
         print("Address        : \(address.street), \(address.city), \(address.state) \(address.postalCode), \(address.country)")
         print("Balance        : \(balance.currency)")
         print("----------------------------------")
+    }
+
+    func displayTransactionHistory() {
+        guard !transactions.isEmpty else {
+            print("No transactions recorded for this account.")
+            return
+        }
+
+        print("Transaction History:")
+        for transaction in transactions {
+            let date = transaction.date.formatted(date: .numeric, time: .shortened)
+            print("\(date) | \(transaction.type.rawValue) | \(transaction.amount.currency)")
+        }
     }
     deinit{
         print("Account \(accountNumber) released from memory")
@@ -154,6 +173,14 @@ class AccountManager {
         }
         account.displayDetails()
     }
+
+    func displayTransactionHistory(accountNumber: Int) {
+        guard let account = findAccount(accountNumber: accountNumber) else {
+            print("Account not found!")
+            return
+        }
+        account.displayTransactionHistory()
+    }
     
     func displayAllAccounts(){
         guard !accounts.isEmpty else{
@@ -223,7 +250,8 @@ func startBankingApplication() {
            4. Withdraw Money
            5. Transfer Money
            6. Display All Accounts
-           7. Exit
+           7. View Transaction History
+           8. Exit
            Enter your choice:
         """)
         
@@ -367,6 +395,14 @@ func startBankingApplication() {
             bank.displayAllAccounts()
             
         case 7:
+            print("Enter account number:")
+            if let number = Int(readLine() ?? "") {
+                bank.displayTransactionHistory(accountNumber: number)
+            } else {
+                print("Invalid account number!")
+            }
+
+        case 8:
             isRunning = false
             print("Thank you for using our banking application!")
 

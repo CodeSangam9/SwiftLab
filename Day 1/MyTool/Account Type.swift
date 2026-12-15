@@ -7,6 +7,25 @@ enum AccountType: String, Identifiable {
     var id: String { rawValue }
 }
 
+enum TransactionType: String {
+    case deposit = "Deposit"
+    case withdrawal = "Withdrawal"
+}
+
+struct Transaction: Identifiable {
+    let id: UUID
+    let type: TransactionType
+    let amount: Double
+    let date: Date
+    
+    init(type: TransactionType, amount: Double, date: Date = Date()) {
+        self.id = UUID()
+        self.type = type
+        self.amount = amount
+        self.date = date
+    }
+}
+
 final class SavingsAccount: BankAccount {
     override var accountType: AccountType { .SAVINGS }
 
@@ -45,3 +64,6 @@ final class SavingsAccount: BankAccount {
 }
 
 final class CurrentAccount: BankAccount {}
+
+
+
