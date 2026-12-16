@@ -10,7 +10,7 @@ struct ContentView: View {
     @Query var items: [Item]
     // Stores local mutable state and triggers a UI update when changed.
     // @State - > data binding [Two way data binding] -> used to store the variable
-    @State var username = ""
+    @State var name = ""
 
     var body: some View {
         VStack {
@@ -21,7 +21,7 @@ struct ContentView: View {
                 Text("Add Item")
             })
             
-            TextField("Enter your name", text: $username).textFieldStyle(.roundedBorder).padding(.horizontal); Text("Hello, \(username)")
+            TextField("Enter your name", text: $name).textFieldStyle(.roundedBorder).padding(.horizontal); Text("Hello, \(name)")
 
             // Display fetched items as a list
             List {
