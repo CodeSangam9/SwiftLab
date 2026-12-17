@@ -1,10 +1,3 @@
-//
-//  Day_6_AppApp.swift
-//  Day 6 App
-//
-//  Created by Sangam Bhure on 17/12/26.
-//
-
 import SwiftUI
 import SwiftData
 

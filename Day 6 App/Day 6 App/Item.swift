@@ -1,18 +1,18 @@
-//
-//  Item.swift
-//  Day 6 App
-//
-//  Created by Sangam Bhure on 17/12/26.
-//
-
 import Foundation
 import SwiftData
 
 @Model
 final class Item {
+    var name: String = ""
     var timestamp: Date
+    var dateOfBIrth: Date
     
-    init(timestamp: Date) {
+    init(name: String = "",
+         timestamp: Date = .now,
+         dateOfBirth: Date = .now)
+    {
+        self.name = name
         self.timestamp = timestamp
+        self.dateOfBIrth = dateOfBirth
     }
 }
