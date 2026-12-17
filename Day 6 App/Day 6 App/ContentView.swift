@@ -8,6 +8,9 @@ struct ContentView: View {
     @State private var isShowingAddItem = false
     @State private var itemName = ""
     @State private var dateOfBirth = Date.now
+    @State private var selectedCategory: String?
+
+    private let categories = ["Student", "Employed", "Professor", "Unemployed"]
 
     var body: some View {
         NavigationSplitView {
@@ -15,32 +18,34 @@ struct ContentView: View {
                 ForEach(items) { item in
                     NavigationLink {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(item.name.isEmpty ? "Untitled Note" : item.name)
-                                .font(.title)
+                            Text("User Name : \(item.name.isEmpty ? "Untitled Note" : item.name)")
+                                .font(.title2).bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            
+
+                            Text("Category: \(item.category ?? "Not selected")")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+
                             Text("Date of Birth: \(item.dateOfBIrth.formatted(date: .long, time: .omitted))")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
 
-                            Text(item.timestamp, format: Date.FormatStyle(date: .long, time: .shortened))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
                         }
-                        .padding().navigationTitle("Note")
-                        
+                        .padding()
+                        .navigationTitle("User Details")
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.name.isEmpty ? "Untitled Note" : item.name)
                                 .font(.headline)
-                            Text(item.timestamp, format : Date.FormatStyle(date: .numeric, time: .shortened))
-                                .font(.caption).foregroundStyle(.secondary)
+                            Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
                 .onDelete(perform: deleteItems)
             }
-            .navigationTitle("Notes")
+            .navigationTitle("All Users")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     EditButton()
@@ -49,19 +54,37 @@ struct ContentView: View {
                     Button {
                         itemName = ""
                         dateOfBirth = .now
+                        selectedCategory = nil
                         isShowingAddItem = true
                     } label: {
-                        Label("Add Note", systemImage: "plus")
+                        Label("Add user Details", systemImage: "plus")
                     }
                 }
             }
             .sheet(isPresented: $isShowingAddItem) {
                 NavigationStack {
                     Form {
-                        TextField("Note title", text: $itemName)
-                        DatePicker("Date of Birth", selection: $dateOfBirth, in: ...Date.now, displayedComponents: .date)
+                        TextField("User Name", text: $itemName).bold()
+
+                        DatePicker(
+                            "Date of Birth",
+                            selection: $dateOfBirth,
+                            in: ...Date.now,
+                            displayedComponents: .date
+                        )
+
+                        Picker("Category", selection: $selectedCategory) {
+                            Text("Choose a category")
+                                .tag(nil as String?)
+
+                            ForEach(categories, id: \.self) { category in
+                                Text(category)
+                                    .tag(category as String?)
+                            }
+                        }
+                        .pickerStyle(.wheel)
                     }
-                    .navigationTitle("New Note")
+                    .navigationTitle("Add User Details")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel") {
@@ -73,7 +96,10 @@ struct ContentView: View {
                                 addItem()
                                 isShowingAddItem = false
                             }
-                            .disabled(itemName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .disabled(
+                                itemName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                || selectedCategory == nil
+                            )
                         }
                     }
                 }
@@ -85,10 +111,20 @@ struct ContentView: View {
 
     private func addItem() {
         let name = itemName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
+
+        guard !name.isEmpty, let selectedCategory else {
+            return
+        }
 
         withAnimation {
-            modelContext.insert(Item(name: name, timestamp: .now, dateOfBirth: dateOfBirth))
+            modelContext.insert(
+                Item(
+                    name: name,
+                    timestamp: .now,
+                    dateOfBirth: dateOfBirth,
+                    category: selectedCategory
+                )
+            )
         }
     }
 
@@ -105,4 +141,3 @@ struct ContentView: View {
     ContentView()
         .modelContainer(for: Item.self, inMemory: true)
 }
-
