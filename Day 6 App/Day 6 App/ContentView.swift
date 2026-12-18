@@ -31,8 +31,8 @@ struct ContentView: View {
                                 .foregroundStyle(.secondary)
 
                         }
-                        .padding()
-                        .navigationTitle("User Details")
+                        .padding().navigationTitle("User Details")
+                        
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.name.isEmpty ? "Untitled Note" : item.name)
