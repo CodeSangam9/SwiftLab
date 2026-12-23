@@ -1,7 +1,7 @@
 import Foundation
 
-/// A reminder's content and stable identity, used by the collection view data source.
-struct Reminder: Identifiable {
+/// A reminder's editable content and stable identity, persisted by ReminderStore.
+struct Reminder: Codable, Identifiable {
     /// A unique identifier lets the UI distinguish reminders with the same title.
     var id = UUID().uuidString
     var title: String
@@ -10,10 +10,9 @@ struct Reminder: Identifiable {
     var isComplete: Bool = false
 }
 
-#if DEBUG
+/// Initial reminders shown only when the user has not saved a collection yet.
 extension Reminder {
-    /// Sample reminders shown in debug builds while the app has no persistent store.
-    static var sampleData = [
+    static let sampleData = [
         Reminder(
             title: "Submit reimbursement report",
             dueDate: Date().addingTimeInterval(800.0),
@@ -63,4 +62,3 @@ extension Reminder {
         )
     ]
 }
-#endif

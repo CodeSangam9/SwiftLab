@@ -7,7 +7,9 @@ extension ReminderListViewController {
         indexPath: IndexPath,
         id: Reminder.ID
     ) {
-        let reminder = reminder(withId: id)
+        guard let reminder = reminders.first(where: { $0.id == id }) else {
+            return
+        }
 
         var contentConfiguration = cell.defaultContentConfiguration()
         contentConfiguration.text = reminder.title
@@ -16,8 +18,7 @@ extension ReminderListViewController {
             UIFont.preferredFont(forTextStyle: .caption1)
         cell.contentConfiguration = contentConfiguration
 
-        var buttonConfiguration = doneButtonConfiguration(for: reminder)
-        buttonConfiguration.tintColor = .systemBlue
+        let buttonConfiguration = doneButtonConfiguration(for: reminder)
         cell.accessories = [
             .customView(configuration: buttonConfiguration),
             .disclosureIndicator(displayed: .always)
@@ -28,25 +29,7 @@ extension ReminderListViewController {
         cell.backgroundConfiguration = backgroundConfiguration
     }
 
-    /// Returns the reminder with the requested stable ID.
-    func reminder(withId id: Reminder.ID) -> Reminder {
-        guard let reminder = reminders.first(where: { $0.id == id }) else {
-            fatalError("No reminder found with the requested ID.")
-        }
-        return reminder
-    }
-
-    /// Toggles a reminder's completion state and asks the data source to refresh its cell.
-    func completeReminder(withId id: Reminder.ID) {
-        guard let index = reminders.firstIndex(where: { $0.id == id }) else {
-            return
-        }
-
-        reminders[index].isComplete.toggle()
-        updateSnapshot(reloading: [id])
-    }
-
-    /// Rebuilds the snapshot from current reminders and reloads any changed identifiers.
+    /// Rebuilds the snapshot from current reminders and reloads only requested changed IDs.
     func updateSnapshot(reloading idsThatChanged: [Reminder.ID] = []) {
         var snapshot = Snapshot()
         snapshot.appendSections([0])
@@ -57,7 +40,6 @@ extension ReminderListViewController {
         if !idsToReload.isEmpty {
             snapshot.reloadItems(idsToReload)
         }
-
         dataSource?.apply(snapshot)
     }
 
@@ -65,7 +47,7 @@ extension ReminderListViewController {
     private func doneButtonConfiguration(
         for reminder: Reminder
     ) -> UICellAccessory.CustomViewConfiguration {
-        let symbolName = reminder.isComplete ? "square.fill" : "square"
+        let symbolName = reminder.isComplete ? "circle.fill" : "circle"
         let symbolConfiguration = UIImage.SymbolConfiguration(textStyle: .title1)
         let button = ReminderDoneButton()
         button.id = reminder.id
@@ -73,11 +55,10 @@ extension ReminderListViewController {
             UIImage(systemName: symbolName, withConfiguration: symbolConfiguration),
             for: .normal
         )
-        button.addTarget(
-            self,
-            action: #selector(didPressDoneButton(_:)),
-            for: .touchUpInside
-        )
+        button.accessibilityLabel = reminder.isComplete
+            ? NSLocalizedString("Mark reminder incomplete", comment: "Accessibility label for completed reminder button")
+            : NSLocalizedString("Mark reminder complete", comment: "Accessibility label for incomplete reminder button")
+        button.addTarget(self, action: #selector(didPressDoneButton(_:)), for: .touchUpInside)
 
         return UICellAccessory.CustomViewConfiguration(
             customView: button,
